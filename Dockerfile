@@ -17,6 +17,8 @@ RUN --mount=type=bind,from=bun,source=/usr/local/bin/bun,target=/usr/local/bin/b
   bun install --frozen-lockfile --production --backend=copyfile
 # The runtime only runs node; drop the bundled npm (10.9.9 carries CVEs no 22.x image fixes)
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# Pull bookworm security fixes the base image doesn't carry yet (libpam CVE-2025-6020, libzstd1)
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 COPY . .
 COPY --from=build /app/dist dist
 ENV NODE_ENV=production
