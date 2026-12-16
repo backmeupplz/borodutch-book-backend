@@ -43,6 +43,14 @@ function extractContent(node: Node): Content {
   }
 }
 
+function getRequiredElement(root: HTMLElement, id: string, edition: Edition) {
+  const element = root.getElementById(id)
+  if (!element) {
+    throw new Error(`Book HTML for edition "${edition}" has no #${id} element`)
+  }
+  return element
+}
+
 export const versions = {} as Record<Edition, string>
 export const footnotes = {} as Record<
   Edition,
@@ -86,13 +94,16 @@ export function prepareBookEditions() {
         },
       }
     )
-    versions[edition] =
-      root.getElementById(
-        '_idContainer007'
-      ).childNodes[1]?.childNodes[0]?.rawText
-    const contentChildren = root
-      .getElementById('_idContainer012')
-      .childNodes.filter((c) => c instanceof HTMLElement) as HTMLElement[]
+    versions[edition] = getRequiredElement(
+      root,
+      '_idContainer007',
+      edition
+    ).childNodes[1]?.childNodes[0]?.rawText
+    const contentChildren = getRequiredElement(
+      root,
+      '_idContainer012',
+      edition
+    ).childNodes.filter((c) => c instanceof HTMLElement) as HTMLElement[]
     const result = [] as Chapter[]
     let tempChapter = null as Chapter | null
     let tempSubChapter = null as Chapter | null
@@ -155,7 +166,11 @@ export function prepareBookEditions() {
       target?.content.push(extractContent(child))
     }
     // Footnotes
-    const footnotesContainer = root.getElementById('_idContainer013')
+    const footnotesContainer = getRequiredElement(
+      root,
+      '_idContainer013',
+      edition
+    )
     for (const child of footnotesContainer.childNodes) {
       if (
         child instanceof HTMLElement &&
